@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { DailyBars } from "@/components/daily-bars";
+import { SourceQualityTable } from "@/components/source-quality-table";
 import { getDb } from "@/db";
-import { getSearchMetrics } from "@/db/repositories/metrics";
+import { getSearchMetrics, getSourceQuality } from "@/db/repositories/metrics";
 import { formatPercent } from "@/domain/metrics";
 import { STATUS_LABELS } from "@/domain/status";
 
@@ -23,7 +24,10 @@ function Tile({ label, value, hint }: { label: string; value: string; hint: stri
 
 export default async function MetricsPage() {
   await connection();
-  const metrics = await getSearchMetrics(await getDb(), new Date(), DAYS);
+  const db = await getDb();
+  // Em sequência: na Vercel há uma conexão só (veja getSearchMetrics).
+  const metrics = await getSearchMetrics(db, new Date(), DAYS);
+  const sources = await getSourceQuality(db);
   const newInPeriod = metrics.newJobsPerDay.reduce((sum, entry) => sum + entry.count, 0);
   const top = Math.max(1, metrics.funnel[0]?.count ?? 0);
 
@@ -74,6 +78,15 @@ export default async function MetricsPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className={card}>
+        <h2 className="mb-1 text-lg font-semibold">Qualidade por fonte</h2>
+        <p className="mb-4 text-xs text-zinc-500">
+          Vagas abertas por fonte (e por empresa, nos boards). "Ruído": muitas vagas, quase todas
+          eliminadas e nenhuma forte. Candidata a sair de config/sources.ts.
+        </p>
+        <SourceQualityTable rows={sources} />
       </section>
     </div>
   );
