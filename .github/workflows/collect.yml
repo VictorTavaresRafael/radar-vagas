@@ -6,7 +6,13 @@ on:
     # tem mais fila e costuma atrasar ou pular execuções agendadas.
     - cron: "47 10 * * *"
     - cron: "47 20 * * *"
+  # O Vercel Cron dispara por aqui (o agendamento acima atrasa horas); digest=true na manhã.
   workflow_dispatch:
+    inputs:
+      digest:
+        description: Enviar o resumo diário no Telegram
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,6 +44,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Resumo diário no Telegram só na coleta da manhã.
-          SEND_DIGEST: ${{ github.event.schedule == '47 10 * * *' && '1' || '' }}
+          # Resumo diário só quando o Vercel Cron da manhã pede; o agendamento do GitHub
+          # fica como reserva e, por chegar com horas de atraso, não manda resumo repetido.
+          SEND_DIGEST: ${{ inputs.digest && '1' || '' }}
           PANEL_URL: ${{ vars.PANEL_URL }}

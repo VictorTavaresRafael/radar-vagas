@@ -18,6 +18,10 @@ const envSchema = z.object({
   SEND_DIGEST: optionalString,
   /** URL do painel publicado, para o link no fim do resumo. */
   PANEL_URL: optionalString,
+  /** Enviado pelo Vercel Cron no cabeçalho Authorization; protege /api/cron/coleta. */
+  CRON_SECRET: optionalString,
+  /** Token fine-grained do GitHub (Actions: read and write) para disparar a coleta. */
+  GITHUB_DISPATCH_TOKEN: optionalString,
   // A Vercel define VERCEL=1 no build e nas funções.
   VERCEL: optionalString,
   // O GitHub Actions define GITHUB_ACTIONS=true em todo job.
