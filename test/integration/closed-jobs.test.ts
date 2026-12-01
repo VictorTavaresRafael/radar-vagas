@@ -25,7 +25,7 @@ const visible = parseJobFilters({ status: "todas", minScore: "0" });
 
 function collectors(sources: Partial<typeof FIXTURE_SOURCES>): Collector<unknown>[] {
   return buildCollectors(
-    { greenhouse: [], lever: [], ashby: [], github: [], remotive: [], ...sources },
+    { greenhouse: [], lever: [], ashby: [], github: [], remotive: [], jobicy: [], ...sources },
     { fetch: createFixtureFetch(), warn: () => {} },
   );
 }
