@@ -31,12 +31,20 @@ export interface RemotiveQuery {
   readonly search: string;
 }
 
+export interface JobicyQuery {
+  /** Região aceita pela API: brazil, latam, usa… */
+  readonly geo: string;
+  readonly industry: string;
+  readonly count: number;
+}
+
 export interface SourcesConfig {
   readonly greenhouse: readonly GreenhouseBoard[];
   readonly lever: readonly LeverSite[];
   readonly ashby: readonly AshbyBoard[];
   readonly github: readonly GithubRepo[];
   readonly remotive: readonly RemotiveQuery[];
+  readonly jobicy: readonly JobicyQuery[];
 }
 
 export const sources: SourcesConfig = {
@@ -76,4 +84,10 @@ export const sources: SourcesConfig = {
   ],
   // Os termos da Remotive limitam a ~4 chamadas/dia; com o cron 2×/dia, mantenha no máximo 2 buscas.
   remotive: [{ category: "software-dev", search: "react" }],
+  // Vagas remotas abertas para o Brasil e para a LatAm (validado em 01/12/2026: 50 + 50, ~13 só na LatAm).
+  // Os termos pedem crédito com link para a Jobicy e candidatura pela URL do feed.
+  jobicy: [
+    { geo: "brazil", industry: "engineering", count: 50 },
+    { geo: "latam", industry: "engineering", count: 50 },
+  ],
 };

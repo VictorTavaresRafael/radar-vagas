@@ -2,6 +2,7 @@ import type { SourcesConfig } from "@config/sources";
 import { createAshbyCollector } from "./ashby";
 import { createGithubIssuesCollector, type GithubCollectorDeps } from "./github-issues";
 import { createGreenhouseCollector } from "./greenhouse";
+import { createJobicyCollector } from "./jobicy";
 import { createLeverCollector } from "./lever";
 import { createRemotiveCollector } from "./remotive";
 import type { Collector } from "./types";
@@ -16,5 +17,6 @@ export function buildCollectors(
     ...config.ashby.map((board) => createAshbyCollector(board, deps)),
     ...config.github.map((repo) => createGithubIssuesCollector(repo, deps)),
     ...config.remotive.map((query) => createRemotiveCollector(query, deps)),
+    ...config.jobicy.map((query) => createJobicyCollector(query, deps)),
   ];
 }

@@ -40,8 +40,9 @@ const SOURCE_PRIORITY: Record<NormalizedJob["source"], number> = {
   lever: 1,
   ashby: 2,
   remotive: 3,
-  github: 4,
-  manual: 5,
+  jobicy: 4,
+  github: 5,
+  manual: 6,
 };
 
 /**
