@@ -1,4 +1,4 @@
-export const SOURCES = ["greenhouse", "lever", "github", "remotive"] as const;
+export const SOURCES = ["greenhouse", "lever", "github", "remotive", "manual"] as const;
 export type SourceId = (typeof SOURCES)[number];
 
 export const SOURCE_LABELS: Record<SourceId, string> = {
@@ -6,6 +6,7 @@ export const SOURCE_LABELS: Record<SourceId, string> = {
   lever: "Lever",
   github: "GitHub Issues",
   remotive: "Remotive",
+  manual: "Adicionada por você",
 };
 
 export const SENIORITIES = ["junior", "pleno", "senior"] as const;

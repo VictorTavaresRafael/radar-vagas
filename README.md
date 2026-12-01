@@ -166,6 +166,10 @@ O CI roda o eval e reprova se a precisão ou o recall das eliminações ficarem 
 - Citar o título e a empresa **da vaga** é permitido: não é afirmar experiência.
 - `config/resume.ts` deve conter o texto do seu currículo atual; é com ele que as palavras-chave são comparadas.
 
+## Vagas do LinkedIn (e outras sem API)
+
+O LinkedIn não tem API pública para ler vagas, e scraping está fora do escopo. Para não perder o que você encontra lá, use **Adicionar vaga** (`/vagas/nova`): cole o link e a descrição, e a vaga entra com o mesmo score, palavras-chave e rascunhos (fonte "Adicionada por você"). A página traz um favorito para o navegador: selecione a descrição na página da vaga e clique nele, e o formulário abre preenchido com o link, o título da aba e o texto selecionado. Link repetido (sem parâmetros de rastreio) ou mesma empresa + título de outra fonte não duplica. Vagas adicionadas à mão nunca são marcadas como encerradas pela coleta.
+
 ## Como adicionar uma empresa ou fonte
 
 **Nova empresa em Greenhouse ou Lever**: acrescente em `config/sources.ts`.

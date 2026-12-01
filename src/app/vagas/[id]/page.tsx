@@ -28,6 +28,7 @@ import { formatSalary } from "@/lib/format";
 
 interface PageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 // `cache` faz a metadata e a página dividirem uma consulta só, em vez de duas simultâneas.
@@ -60,8 +61,10 @@ function describeEvent(event: EventRow): string {
     : "Status alterado";
 }
 
-export default async function JobPage({ params }: PageProps) {
+export default async function JobPage({ params, searchParams }: PageProps) {
   const job = await loadJob(params);
+  // Vinda de /vagas/nova quando a vaga colada já estava no banco.
+  const alreadyExisted = (await searchParams).ja_existia === "1";
   const db = await getDb();
   // Consultas em sequência: veja getSearchMetrics.
   const application = await getApplication(db, job.id);
@@ -80,6 +83,12 @@ export default async function JobPage({ params }: PageProps) {
 
   return (
     <div className="space-y-6">
+      {alreadyExisted && (
+        <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+          Esta vaga já estava no radar (mesmo link, ou mesma empresa e título de outra fonte). Nada
+          foi duplicado.
+        </p>
+      )}
       <header className={`${card} flex flex-col gap-4 sm:flex-row sm:items-start`}>
         <ScoreBadge score={job.score} size="lg" />
         <div className="min-w-0 flex-1 space-y-2">

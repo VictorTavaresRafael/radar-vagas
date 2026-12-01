@@ -2,15 +2,18 @@
 
 import { profile } from "@config/profile";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { changeJobStatus, saveApplicationDetails } from "@/db/repositories/applications";
 import { recordDraftGeneration } from "@/db/repositories/drafts";
 import { getJob, saveJobNotes } from "@/db/repositories/jobs";
+import { manualJobSchema } from "@/domain/manual-job";
 import { JOB_STATUSES } from "@/domain/status";
 import { type DraftSet, generateDrafts } from "@/drafts/generate";
 import { getEnv } from "@/lib/env";
-import { createLlmFromEnv } from "@/runtime";
+import { addManualJob } from "@/pipeline/manual";
+import { createLlmFromEnv, scoreContextFromEnv } from "@/runtime";
 
 const jobIdSchema = z.uuid();
 
@@ -64,4 +67,33 @@ export async function generateLlmDraftsAction(jobId: string): Promise<DraftSet> 
   const set = await generateDrafts(job, profile, llm);
   if (await recordDraftGeneration(db, id, set, new Date())) revalidatePath(`/vagas/${id}`);
   return set;
+}
+
+export interface ManualJobFormState {
+  readonly errors: readonly string[];
+  readonly values: Readonly<Record<string, string>>;
+}
+
+/** Vaga colada à mão (LinkedIn, indicação…): mesmo score e palavras-chave da coleta. */
+export async function addManualJobAction(
+  _previous: ManualJobFormState,
+  formData: FormData,
+): Promise<ManualJobFormState> {
+  const values = Object.fromEntries(
+    [...formData.entries()].map(([key, value]) => [key, typeof value === "string" ? value : ""]),
+  );
+  const parsed = manualJobSchema.safeParse(values);
+  if (!parsed.success) {
+    return { errors: parsed.error.issues.map((issue) => issue.message), values };
+  }
+  const env = getEnv();
+  const now = new Date();
+  const result = await addManualJob(
+    await getDb(),
+    parsed.data,
+    scoreContextFromEnv(env, now),
+    createLlmFromEnv(env),
+  );
+  revalidatePath("/");
+  redirect(`/vagas/${result.id}${result.created ? "" : "?ja_existia=1"}`);
 }
