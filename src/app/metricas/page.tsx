@@ -1,9 +1,12 @@
+import { sources as sourcesConfig } from "@config/sources";
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { BoardSuggestions } from "@/components/board-suggestions";
 import { DailyBars } from "@/components/daily-bars";
 import { SourceQualityTable } from "@/components/source-quality-table";
 import { getDb } from "@/db";
-import { getSearchMetrics, getSourceQuality } from "@/db/repositories/metrics";
+import { getSearchMetrics, getSourceQuality, listDiscoveryJobs } from "@/db/repositories/metrics";
+import { suggestBoards } from "@/domain/company-discovery";
 import { formatPercent } from "@/domain/metrics";
 import { STATUS_LABELS } from "@/domain/status";
 
@@ -28,6 +31,7 @@ export default async function MetricsPage() {
   // Em sequência: na Vercel há uma conexão só (veja getSearchMetrics).
   const metrics = await getSearchMetrics(db, new Date(), DAYS);
   const sources = await getSourceQuality(db);
+  const suggestions = suggestBoards(await listDiscoveryJobs(db), sourcesConfig, 10);
   const newInPeriod = metrics.newJobsPerDay.reduce((sum, entry) => sum + entry.count, 0);
   const top = Math.max(1, metrics.funnel[0]?.count ?? 0);
 
@@ -87,6 +91,16 @@ export default async function MetricsPage() {
           eliminadas e nenhuma forte. Candidata a sair de config/sources.ts.
         </p>
         <SourceQualityTable rows={sources} />
+      </section>
+
+      <section className={card}>
+        <h2 className="mb-1 text-lg font-semibold">Empresas para acompanhar</h2>
+        <p className="mb-4 text-xs text-zinc-500">
+          Boards de Greenhouse, Lever ou Ashby citados em vagas do GitHub, de agregadores ou
+          adicionadas por você, e que ainda não estão em config/sources.ts. Confira as vagas e peça
+          para incluir: a coleta passa a ler direto da empresa.
+        </p>
+        <BoardSuggestions items={suggestions} />
       </section>
     </div>
   );
