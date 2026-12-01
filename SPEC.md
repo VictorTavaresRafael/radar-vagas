@@ -60,6 +60,7 @@ Empresas iniciais (configuráveis em `config/sources.ts`):
 - `/`: lista de vagas com filtros (score mínimo, fonte, modalidade, status, busca), ordenada por score e recência; badge "nova" para vistas nas últimas 24 h.
 - `/vagas/[id]`: detalhes, score explicado, palavras-chave faltantes, rascunhos gerados com botão copiar, link para a vaga original, troca de status, notas.
 - `/candidaturas`: kanban por status, com próximos passos e datas.
+- `/vagas/nova`: vaga colada à mão (LinkedIn, indicação), com favorito que preenche link, título da aba e texto selecionado. Recebe o mesmo score; nada é buscado no site de origem.
 - Sem autenticação no MVP (uso local); publicado, o acesso fica com a Vercel Authentication.
 
 ## Execução

@@ -8,7 +8,9 @@ import type { ReactNode } from "react";
 export function NavLink({ href, children }: { href: string; children: ReactNode }) {
   const pathname = usePathname();
   const active =
-    href === "/" ? pathname === "/" || pathname.startsWith("/vagas") : pathname.startsWith(href);
+    href === "/"
+      ? pathname === "/" || (pathname.startsWith("/vagas") && !pathname.startsWith("/vagas/nova"))
+      : pathname.startsWith(href);
   return (
     <Link
       href={href}
