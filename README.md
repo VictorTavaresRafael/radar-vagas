@@ -185,7 +185,7 @@ Só APIs públicas documentadas: scraping de HTML está fora do escopo de propó
 ## Deploy
 
 1. Crie um projeto no Supabase e copie a connection string do pooler para o secret `DATABASE_URL`.
-2. O workflow `.github/workflows/collect.yml` roda `npm run collect` às 07:47 e 17:47 (horário de Brasília; fora da hora cheia, quando o GitHub mais atrasa ou pula agendamentos). Ele aplica as migrações antes de coletar. Também pode ser disparado manualmente em _Actions → Coleta de vagas → Run workflow_.
+2. O workflow `.github/workflows/collect.yml` roda `npm run collect` e aplica as migrações antes de coletar. Quem dispara é o **Vercel Cron** (abaixo), às 07:xx e 17:xx de Brasília: o agendamento do próprio GitHub chegou com horas de atraso ou foi pulado, e fica só como reserva. Também pode ser disparado manualmente em _Actions → Coleta de vagas → Run workflow_.
 3. O painel pode rodar localmente apontando para o mesmo `DATABASE_URL`, ou ser publicado na Vercel (abaixo).
 
 ### Painel na Vercel
@@ -196,6 +196,13 @@ Só APIs públicas documentadas: scraping de HTML está fora do escopo de propó
    - Opcionais: `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `LLM_WEIGHT`, `SALARY_FLOOR_BRL`.
 3. Em _Settings → Deployment Protection_, ative **Vercel Authentication**. Só quem entra com a conta da Vercel do projeto abre o painel; o código não tem login próprio.
 4. Faça o deploy. As migrações **não** rodam na Vercel: quem as aplica é o workflow de coleta (ou `npm run db:migrate` local apontando para o Supabase).
+
+### Disparo da coleta pelo Vercel Cron
+
+`vercel.json` chama `/api/cron/coleta?periodo=manha` e `?periodo=tarde` uma vez por dia cada (no plano Hobby, a Vercel roda em algum momento dentro da hora marcada). A rota dispara o workflow pela API do GitHub; a da manhã pede o resumo diário no Telegram.
+
+1. No GitHub, crie um token **fine-grained** só para este repositório, com a permissão _Actions: Read and write_.
+2. Na Vercel, em Production, cadastre `GITHUB_DISPATCH_TOKEN` (o token) e `CRON_SECRET` (um texto aleatório longo). A Vercel envia `Authorization: Bearer $CRON_SECRET` em cada chamada do cron; sem ele a rota responde 401.
 
 Salvaguardas no código:
 
