@@ -1,5 +1,6 @@
 import { scoring } from "@config/scoring";
 import { and, count, countDistinct, gte, inArray, or, sql } from "drizzle-orm";
+import type { DiscoveryJob } from "@/domain/company-discovery";
 import {
   buildFunnel,
   type DayCount,
@@ -111,4 +112,29 @@ export async function getSourceQuality(db: Db): Promise<SourceQuality[]> {
       averageScore: row.averageScore === null ? null : Number(row.averageScore),
     })),
   );
+}
+
+/**
+ * Vagas abertas de fontes que não são boards (GitHub, agregadores, manuais) e que citam um
+ * link de Greenhouse, Lever ou Ashby: matéria-prima da sugestão de empresas.
+ */
+export async function listDiscoveryJobs(db: Db): Promise<DiscoveryJob[]> {
+  const boardList = BOARD_SOURCES.map((source) => `'${source}'`).join(", ");
+  const rows = await db
+    .select({
+      title: jobs.title,
+      company: jobs.company,
+      url: jobs.url,
+      altUrls: jobs.altUrls,
+      description: jobs.description,
+    })
+    .from(jobs)
+    .where(
+      sql`${jobs.closedAt} is null and ${jobs.source} not in (${sql.raw(boardList)}) and (${jobs.description} || ' ' || ${jobs.url} || ' ' || ${jobs.altUrls}::text) ~* '(greenhouse\.io|lever\.co|ashbyhq\.com)'`,
+    );
+  return rows.map((row) => ({
+    title: row.title,
+    company: row.company,
+    text: [row.url, ...row.altUrls, row.description].join(" "),
+  }));
 }
