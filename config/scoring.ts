@@ -71,6 +71,11 @@ export const scoring = {
   staleAfterDays: 3,
   /** Resumo diário no Telegram: as melhores vagas coletadas nas últimas 24 h. */
   digest: { minScore: 50, limit: 5 },
+  /**
+   * Qualidade por fonte em /metricas: com pelo menos `minJobs` vagas, nenhuma a partir de
+   * `strongScore` e mais de `noiseShare` eliminadas, a fonte é marcada como ruído.
+   */
+  sourceQuality: { strongScore: 70, noiseShare: 0.8, minJobs: 20 },
   /** Faixa "Destaque" da home: melhores matches recentes ainda não trabalhados. */
   highlight: { minScore: 70, maxAgeDays: 7, limit: 3 },
   /** Uma vaga é "nova" no painel durante este intervalo após a primeira coleta. */

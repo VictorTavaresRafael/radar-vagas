@@ -1,3 +1,4 @@
+import { scoring } from "@config/scoring";
 import { and, count, countDistinct, gte, inArray, or, sql } from "drizzle-orm";
 import {
   buildFunnel,
@@ -6,6 +7,7 @@ import {
   fillDays,
   responseRate,
 } from "@/domain/metrics";
+import { BOARD_SOURCES, rateSources, type SourceQuality } from "@/domain/source-quality";
 import type { JobStatus } from "@/domain/status";
 import type { Db } from "../client";
 import { applications, events, jobs } from "../schema";
@@ -71,4 +73,42 @@ export async function getSearchMetrics(db: Db, now: Date, days = 30): Promise<Se
     responded,
     responseRate: responseRate(candidatado, responded),
   };
+}
+
+/**
+ * Quanto cada fonte (ou board de empresa) entrega: vagas abertas, eliminadas por filtro ou
+ * fora de tecnologia, fortes (score alto) e score médio das que passaram nos filtros.
+ */
+export async function getSourceQuality(db: Db): Promise<SourceQuality[]> {
+  // Literais fixos (não parâmetros): o Postgres só aceita o mesmo CASE no SELECT e no GROUP BY
+  // se as duas expressões forem idênticas, e parâmetros numerados as tornam diferentes.
+  const boardList = BOARD_SOURCES.map((source) => `'${source}'`).join(", ");
+  const board = sql<
+    string | null
+  >`case when ${jobs.source} in (${sql.raw(boardList)}) then ${jobs.company} end`;
+  const eliminated = sql<number>`count(*) filter (where ${jobs.score} = 0 or ${jobs.area} = 'fora')`;
+  const strong = sql<number>`count(*) filter (where ${jobs.score} >= ${sql.raw(String(scoring.sourceQuality.strongScore))})`;
+  const average = sql<string | null>`round(avg(${jobs.score}) filter (where ${jobs.score} > 0))`;
+  const rows = await db
+    .select({
+      source: jobs.source,
+      board,
+      total: count(),
+      eliminated,
+      strong,
+      averageScore: average,
+    })
+    .from(jobs)
+    .where(sql`${jobs.closedAt} is null`)
+    .groupBy(jobs.source, board);
+  return rateSources(
+    rows.map((row) => ({
+      source: row.source,
+      board: row.board,
+      total: Number(row.total),
+      eliminated: Number(row.eliminated),
+      strong: Number(row.strong),
+      averageScore: row.averageScore === null ? null : Number(row.averageScore),
+    })),
+  );
 }
