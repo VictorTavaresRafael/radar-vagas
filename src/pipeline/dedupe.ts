@@ -38,9 +38,10 @@ export function dedupeKey(company: string, title: string): string {
 const SOURCE_PRIORITY: Record<NormalizedJob["source"], number> = {
   greenhouse: 0,
   lever: 1,
-  remotive: 2,
-  github: 3,
-  manual: 4,
+  ashby: 2,
+  remotive: 3,
+  github: 4,
+  manual: 5,
 };
 
 /**

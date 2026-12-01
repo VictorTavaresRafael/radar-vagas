@@ -6,7 +6,7 @@ Painel pessoal que coleta vagas de tecnologia de APIs públicas, dá a cada uma 
 
 ## O que ele faz
 
-- **Coleta** vagas de Greenhouse, Lever, issues do GitHub (`frontendbr/vagas`, `react-brasil/vagas`, `backend-br/vagas`) e Remotive, duas vezes por dia.
+- **Coleta** vagas de Greenhouse, Lever, Ashby, issues do GitHub (`frontendbr/vagas`, `react-brasil/vagas`, `backend-br/vagas`) e Remotive, duas vezes por dia.
 - **Normaliza e deduplica**: a mesma vaga publicada no ATS da empresa e num repositório do GitHub vira um registro só, com as URLs extras guardadas.
 - **Pontua de forma determinística** (stack, senioridade, modalidade, salário, recência) e aplica **filtros eliminatórios** (linguagem principal fora do perfil, sênior com 5+ anos, inglês fluente obrigatório, presencial ou híbrido fora das cidades aceitas, salário abaixo do piso). Cada ponto tem um motivo escrito.
 - **Avaliação por LLM opcional** (Anthropic), com rubrica fixa e saída validada por zod, combinada ao score determinístico por média ponderada.
@@ -172,10 +172,11 @@ O LinkedIn não tem API pública para ler vagas, e scraping está fora do escopo
 
 ## Como adicionar uma empresa ou fonte
 
-**Nova empresa em Greenhouse ou Lever**: acrescente em `config/sources.ts`.
+**Nova empresa em Greenhouse, Lever ou Ashby**: acrescente em `config/sources.ts`.
 
 - Greenhouse: o token é o trecho depois de `boards.greenhouse.io/` (ou `job-boards.greenhouse.io/`) na página de vagas.
 - Lever: o slug é o trecho depois de `jobs.lever.co/`.
+- Ashby: a organização é o trecho depois de `jobs.ashbyhq.com/`. Confira antes em `https://api.ashbyhq.com/posting-api/job-board/<org>`.
 
 **Nova fonte (outra API pública)**:
 
