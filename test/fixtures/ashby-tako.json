@@ -1,0 +1,67 @@
+{
+  "jobs": [
+    {
+      "id": "be9cea98-a53f-4e91-9df6-2edc13737516",
+      "title": "Staff Software Engineer",
+      "department": "Engineering",
+      "team": "Engineering",
+      "employmentType": "FullTime",
+      "location": "São Paulo",
+      "shouldDisplayCompensationOnJobPostings": false,
+      "secondaryLocations": [],
+      "publishedAt": "2025-04-23T21:28:05.872+00:00",
+      "isListed": true,
+      "isRemote": false,
+      "workplaceType": "OnSite",
+      "address": {
+        "postalAddress": {
+          "addressRegion": "São Paulo",
+          "addressCountry": "Brazil",
+          "addressLocality": "São Paulo"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/tako/be9cea98-a53f-4e91-9df6-2edc13737516",
+      "applyUrl": "https://jobs.ashbyhq.com/tako/be9cea98-a53f-4e91-9df6-2edc13737516/application",
+      "descriptionHtml": "<p style=\"min-height:1.5em\"><strong>Sobre a Tako</strong></p><p style=\"min-height:1.5em\">A Tako é a plataforma de IA para operações de pessoas. Nascemos para resolver um dos maiores problemas do Brasil: a burocracia que trava as empresas e drena tempo, dinheiro e energia de quem está construindo neg",
+      "descriptionPlain": "Sobre a Tako\n\nA Tako é a plataforma de IA para operações de pessoas. Nascemos para resolver um dos maiores problemas do Brasil: a burocracia que trava as empresas e drena tempo, dinheiro e energia de quem está construindo negócio. É um problema difícil, e a nossa aposta é uma infraestrutura que combina aplicações determinísticas, como a folha e o cálculo em tempo real, com agentes de IA que executam o trabalho e enfrentam a complexidade trabalhista de frente.\n\n\nIsso vive hoje em dois produtos sobre a mesma base:\n\n - Tako Payroll & People Ops: cuida da jornada inteira do colaborador, da admissão ao desligamento, com cálculo em tempo real e integração automática com o eSocial.\n\n - Tako Recruiter: entrevista todos os candidatos por conversa, conectado ao ATS que a empresa já usa.\n\n\nEm cima disso, uma camada de inteligência: o Otto, que mantém a CLT, as convenções coletivas e a jurisprudência vivas dentro da folha que responde sobre custo, headcount e turnover com o dado real da empresa.\n\n\nAté aqui, são mais de R$ 1 bilhão processado em folha, NPS +80, zero churn desde o lançamento e fechamento de folha 70% mais rápido. A Tako foi fundada no fim de 2022 por Fernando Gadotti (DogHero) e Sebastián Mejía (Rappi), tem escritórios em São Paulo e São Francisco e já captou mais de R$ 175 milhões com Ribbit Capital, a16z e ONEVC. Leia mais aqui https://braziljournal.com/tako-capta-mais-r-100-milhoes-para-reinventar-a-folha-com-ai/.\n\n\nResolver isso exige talento de big tech com autonomia ",
+      "compensation": {
+        "compensationTierSummary": null,
+        "scrapeableCompensationSalarySummary": null,
+        "compensationTiers": [],
+        "summaryComponents": []
+      }
+    },
+    {
+      "id": "cfedb281-76ee-47a2-8425-30b8eac9b5d1",
+      "title": "Software Engineer",
+      "department": "Engineering",
+      "team": "Engineering",
+      "employmentType": "FullTime",
+      "location": "São Paulo",
+      "shouldDisplayCompensationOnJobPostings": false,
+      "secondaryLocations": [],
+      "publishedAt": "2026-02-20T14:32:20.484+00:00",
+      "isListed": true,
+      "isRemote": false,
+      "workplaceType": "OnSite",
+      "address": {
+        "postalAddress": {
+          "addressRegion": "São Paulo",
+          "addressCountry": "Brazil",
+          "addressLocality": "São Paulo"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/tako/cfedb281-76ee-47a2-8425-30b8eac9b5d1",
+      "applyUrl": "https://jobs.ashbyhq.com/tako/cfedb281-76ee-47a2-8425-30b8eac9b5d1/application",
+      "descriptionHtml": "<p style=\"min-height:1.5em\"><strong>Sobre a Tako</strong></p><p style=\"min-height:1.5em\">A Tako é a plataforma de IA para operações de pessoas. Nascemos para resolver um dos maiores problemas do Brasil: a burocracia que trava as empresas e drena tempo, dinheiro e energia de quem está construindo neg",
+      "descriptionPlain": "Sobre a Tako\n\nA Tako é a plataforma de IA para operações de pessoas. Nascemos para resolver um dos maiores problemas do Brasil: a burocracia que trava as empresas e drena tempo, dinheiro e energia de quem está construindo negócio. É um problema difícil, e a nossa aposta é uma infraestrutura que combina aplicações determinísticas, como a folha e o cálculo em tempo real, com agentes de IA que executam o trabalho e enfrentam a complexidade trabalhista de frente.\n\n\nIsso vive hoje em dois produtos sobre a mesma base:\n\n - Tako Payroll & People Ops: cuida da jornada inteira do colaborador, da admissão ao desligamento, com cálculo em tempo real e integração automática com o eSocial.\n\n - Tako Recruiter: entrevista todos os candidatos por conversa, conectado ao ATS que a empresa já usa.\n\n\nEm cima disso, uma camada de inteligência: o Otto, que mantém a CLT, as convenções coletivas e a jurisprudência vivas dentro da folha que responde sobre custo, headcount e turnover com o dado real da empresa.\n\n\nAté aqui, são mais de R$ 1 bilhão processado em folha, NPS +80, zero churn desde o lançamento e fechamento de folha 70% mais rápido. A Tako foi fundada no fim de 2022 por Fernando Gadotti (DogHero) e Sebastián Mejía (Rappi), tem escritórios em São Paulo e São Francisco e já captou mais de R$ 175 milhões com Ribbit Capital, a16z e ONEVC. Leia mais aqui https://braziljournal.com/tako-capta-mais-r-100-milhoes-para-reinventar-a-folha-com-ai/.\n\n\nResolver isso exige talento de big tech com autonomia ",
+      "compensation": {
+        "compensationTierSummary": null,
+        "scrapeableCompensationSalarySummary": null,
+        "compensationTiers": [],
+        "summaryComponents": []
+      }
+    }
+  ],
+  "apiVersion": "1"
+}

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { SourcesConfig } from "@config/sources";
+import { ashbyUrl } from "@/collectors/ashby";
 import { githubIssuesUrl } from "@/collectors/github-issues";
 import { greenhouseUrl } from "@/collectors/greenhouse";
 import { leverUrl } from "@/collectors/lever";
@@ -20,6 +21,8 @@ export const FIXTURE_SOURCES: SourcesConfig = {
     { slug: "ciandt", company: "CI&T" },
     { slug: "oowlish", company: "Oowlish" },
   ],
+  // Ashby tem fixture própria (ASHBY_FIXTURE_SOURCES) para não mudar as contagens do pipeline.
+  ashby: [],
   github: [
     { owner: "frontendbr", repo: "vagas" },
     { owner: "react-brasil", repo: "vagas" },
@@ -27,6 +30,11 @@ export const FIXTURE_SOURCES: SourcesConfig = {
   ],
   remotive: [{ category: "software-dev", search: "react" }],
 };
+
+export const ASHBY_FIXTURE_BOARDS = [
+  { org: "tako", company: "Tako" },
+  { org: "supabase", company: "Supabase" },
+] as const;
 
 const FIXTURES_DIR = path.join(process.cwd(), "test", "fixtures");
 
@@ -38,6 +46,8 @@ const ROUTES: Record<string, string> = {
   [githubIssuesUrl({ owner: "frontendbr", repo: "vagas" })]: "github-frontendbr-vagas.json",
   [githubIssuesUrl({ owner: "react-brasil", repo: "vagas" })]: "github-react-brasil-vagas.json",
   [githubIssuesUrl({ owner: "backend-br", repo: "vagas" })]: "github-backend-br-vagas.json",
+  [ashbyUrl("tako")]: "ashby-tako.json",
+  [ashbyUrl("supabase")]: "ashby-supabase.json",
   [remotiveUrl({ category: "software-dev", search: "react" })]: "remotive-software-dev-react.json",
 };
 

@@ -1,6 +1,6 @@
 /**
  * Empresas e repositórios monitorados. Para acompanhar uma nova empresa, basta
- * acrescentar o token do board (Greenhouse) ou o slug (Lever) aqui.
+ * acrescentar o token do board (Greenhouse), o slug (Lever) ou a organização (Ashby) aqui.
  */
 
 export interface GreenhouseBoard {
@@ -12,6 +12,12 @@ export interface GreenhouseBoard {
 export interface LeverSite {
   /** Slug da empresa: o trecho após jobs.lever.co/ na página de vagas. */
   readonly slug: string;
+  readonly company: string;
+}
+
+export interface AshbyBoard {
+  /** Organização: o trecho após jobs.ashbyhq.com/ na página de vagas. */
+  readonly org: string;
   readonly company: string;
 }
 
@@ -28,6 +34,7 @@ export interface RemotiveQuery {
 export interface SourcesConfig {
   readonly greenhouse: readonly GreenhouseBoard[];
   readonly lever: readonly LeverSite[];
+  readonly ashby: readonly AshbyBoard[];
   readonly github: readonly GithubRepo[];
   readonly remotive: readonly RemotiveQuery[];
 }
@@ -53,6 +60,14 @@ export const sources: SourcesConfig = {
     { slug: "oowlish", company: "Oowlish" },
     { slug: "toptal", company: "Toptal" },
     { slug: "kavak", company: "Kavak" },
+  ],
+  // Validadas com chamada real em 01/12/2026: têm vagas abertas no Brasil ou na LatAm.
+  ashby: [
+    { org: "nubank", company: "Nubank" },
+    { org: "supabase", company: "Supabase" },
+    { org: "tako", company: "Tako" },
+    { org: "resend", company: "Resend" },
+    { org: "oyster", company: "Oyster" },
   ],
   github: [
     { owner: "frontendbr", repo: "vagas" },
