@@ -5,6 +5,8 @@ import { REGIONS } from "./region";
 import { JOB_STATUSES } from "./status";
 
 export const ALL_STATUSES = "todas";
+/** Janelas do filtro por data de publicação, em dias. */
+export const POSTED_WITHIN_DAYS = [1, 3, 7, 14, 30] as const;
 /** Tudo menos Brasil: o "mundo" do filtro de região. */
 export const ABROAD = "exterior";
 
@@ -61,6 +63,21 @@ export const jobFiltersSchema = z.object({
     emptyToUndefined,
     z.coerce.number().int().min(0).max(1_000_000).optional().catch(undefined),
   ),
+  /** Publicadas nos últimos N dias (data da vaga; na falta dela, a da primeira coleta). */
+  days: z.preprocess(
+    emptyToUndefined,
+    z.coerce
+      .number()
+      .int()
+      .refine((value) => (POSTED_WITHIN_DAYS as readonly number[]).includes(value))
+      .optional()
+      .catch(undefined),
+  ),
+  /** Só vagas que trazem um e-mail de contato na descrição. */
+  contact: z.preprocess(
+    (value) => firstValue(value) === "1",
+    z.boolean().catch(false).default(false),
+  ),
   page: z.preprocess(
     emptyToUndefined,
     z.coerce.number().int().min(1).max(1000).catch(1).default(1),
@@ -82,6 +99,8 @@ export function filtersToQuery(filters: JobFilters, page: number): string {
   if (filters.status) params.set("status", filters.status);
   if (filters.region) params.set("region", filters.region);
   if (filters.minSalary) params.set("minSalary", String(filters.minSalary));
+  if (filters.days) params.set("days", String(filters.days));
+  if (filters.contact) params.set("contact", "1");
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
   return query ? `?${query}` : "";

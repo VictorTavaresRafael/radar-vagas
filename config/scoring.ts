@@ -78,6 +78,11 @@ export const scoring = {
   sourceQuality: { strongScore: 70, noiseShare: 0.8, minJobs: 20 },
   /** Faixa "Destaque" da home: melhores matches recentes ainda não trabalhados. */
   highlight: { minScore: 70, maxAgeDays: 7, limit: 3 },
+  /**
+   * Vaga publicada há mais que isto já acumulou candidaturas: o painel avisa e, quando a
+   * vaga traz e-mail de contato, sugere escrever direto ao recrutador.
+   */
+  freshDays: 3,
   /** Uma vaga é "nova" no painel durante este intervalo após a primeira coleta. */
   newBadgeHours: 24,
   evaluation: {

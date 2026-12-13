@@ -1,4 +1,4 @@
-import { ABROAD, ALL_STATUSES, type JobFilters } from "@/domain/filters";
+import { ABROAD, ALL_STATUSES, type JobFilters, POSTED_WITHIN_DAYS } from "@/domain/filters";
 import { MODALITIES, MODALITY_LABELS, SOURCE_LABELS, SOURCES } from "@/domain/job";
 import { REGION_LABELS, REGIONS } from "@/domain/region";
 import { JOB_STATUSES, STATUS_LABELS } from "@/domain/status";
@@ -90,6 +90,17 @@ export function JobFiltersForm({
         />
       </label>
       <label className="flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+        Publicada
+        <select name="days" defaultValue={filters.days ?? ""} className={field}>
+          <option value="">Qualquer data</option>
+          {POSTED_WITHIN_DAYS.map((days) => (
+            <option key={days} value={days}>
+              {days === 1 ? "Últimas 24 h" : `Últimos ${days} dias`}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400">
         Status
         <select name="status" defaultValue={filters.status ?? ""} className={field}>
           <option value="">Ativas</option>
@@ -118,6 +129,16 @@ export function JobFiltersForm({
             className="h-4 w-4 rounded border-zinc-300 dark:border-zinc-700"
           />
           Mostrar vagas encerradas ou que sumiram da fonte
+        </label>
+        <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+          <input
+            type="checkbox"
+            name="contact"
+            value="1"
+            defaultChecked={filters.contact}
+            className="h-4 w-4 rounded border-zinc-300 dark:border-zinc-700"
+          />
+          Só vagas com e-mail de contato
         </label>
       </div>
       <div className="col-span-2 flex flex-wrap items-end gap-x-3 gap-y-1 sm:col-span-3 lg:col-span-4">

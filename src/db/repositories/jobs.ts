@@ -143,14 +143,30 @@ export type JobListItem = Pick<
   | "region"
   | "url"
   | "closedAt"
->;
+> & {
+  /** A descrição traz um e-mail que não é de sistema (noreply, privacidade...). */
+  hasContact: boolean;
+};
 
 function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
-function filterConditions(filters: JobFilters): SQL[] {
+// E-mail na descrição, menos endereços de sistema. Mesma regra de `findContactEmail`.
+const CONTACT_EMAIL_REGEX =
+  "(^|[^a-z0-9._+-])(?!(no-?reply|nao-?responda|donotreply|privacy|privacidade|dpo|lgpd)@)[a-z0-9._+-]+@[a-z0-9-]+(\\.[a-z0-9-]+)+";
+
+const hasContactSql = sql<boolean>`${jobs.description} ~* ${CONTACT_EMAIL_REGEX}`;
+
+function filterConditions(filters: JobFilters, now: Date): SQL[] {
   const conditions: SQL[] = [];
+  if (filters.days) {
+    const since = new Date(now.getTime() - filters.days * 24 * 60 * 60 * 1000);
+    conditions.push(
+      sql`coalesce(${jobs.postedAt}, ${jobs.firstSeenAt}) >= ${since.toISOString()}::timestamptz`,
+    );
+  }
+  if (filters.contact) conditions.push(hasContactSql);
   // Vagas fora de tecnologia não aparecem; sem área definida (null), aparecem.
   const inScope = or(isNull(jobs.area), ne(jobs.area, "fora"));
   if (inScope) conditions.push(inScope);
@@ -210,13 +226,18 @@ const listColumns = {
   region: jobs.region,
   url: jobs.url,
   closedAt: jobs.closedAt,
+  hasContact: hasContactSql,
 };
 
-export function listJobs(db: Db, filters: JobFilters): Promise<JobListItem[]> {
+export function listJobs(
+  db: Db,
+  filters: JobFilters,
+  now: Date = new Date(),
+): Promise<JobListItem[]> {
   return db
     .select(listColumns)
     .from(jobs)
-    .where(and(...filterConditions(filters)))
+    .where(and(...filterConditions(filters, now)))
     .orderBy(
       ...(filters.sort === "recentes"
         ? [desc(jobs.firstSeenAt), desc(jobs.score)]
@@ -227,11 +248,15 @@ export function listJobs(db: Db, filters: JobFilters): Promise<JobListItem[]> {
     .offset((filters.page - 1) * PAGE_SIZE);
 }
 
-export async function countJobs(db: Db, filters: JobFilters): Promise<number> {
+export async function countJobs(
+  db: Db,
+  filters: JobFilters,
+  now: Date = new Date(),
+): Promise<number> {
   const [row] = await db
     .select({ total: count() })
     .from(jobs)
-    .where(and(...filterConditions(filters)));
+    .where(and(...filterConditions(filters, now)));
   return row?.total ?? 0;
 }
 
@@ -303,7 +328,7 @@ export function listHighlights(db: Db, filters: JobFilters, now: Date): Promise<
     .from(jobs)
     .where(
       and(
-        ...filterConditions(filters),
+        ...filterConditions(filters, now),
         gte(jobs.score, Math.max(filters.minScore, scoring.highlight.minScore)),
         gte(jobs.firstSeenAt, since),
         inArray(jobs.status, ["nova", "interessante"]),
