@@ -63,26 +63,28 @@ export interface SourcesConfig {
   readonly himalayas: readonly HimalayasQuery[];
 }
 
+/**
+ * Fontes tiradas em 13/12/2026 por não entregar nenhuma vaga com score >= 50 (rendimento do
+ * log da coleta). Todas são recrutamento global sem foco no Brasil, cobertas hoje pela Himalayas
+ * com filtro de país e nível. Para voltar com uma, acrescente o token na lista da ATS:
+ * greenhouse `gitlab` (207 vagas), `nortal` (26), `launchpadtechnologiesinc` (8);
+ * lever `toptal` (22), `bluelightconsulting` (15); ashby `oyster` (11).
+ */
 export const sources: SourcesConfig = {
   greenhouse: [
     { token: "ilia", company: "ília" },
     { token: "platformscience", company: "Platform Science" },
-    { token: "nortal", company: "Nortal" },
-    { token: "launchpadtechnologiesinc", company: "Launchpad Technologies" },
     { token: "vtex", company: "VTEX" },
     { token: "quintoandar", company: "QuintoAndar" },
     { token: "gympass", company: "Wellhub" },
     { token: "jusbrasil", company: "Jusbrasil" },
-    { token: "gitlab", company: "GitLab" },
     { token: "stone", company: "Stone" },
     { token: "inter", company: "Inter" },
     { token: "vercel", company: "Vercel" },
   ],
   lever: [
     { slug: "ciandt", company: "CI&T" },
-    { slug: "bluelightconsulting", company: "Bluelight Consulting" },
     { slug: "oowlish", company: "Oowlish" },
-    { slug: "toptal", company: "Toptal" },
     { slug: "kavak", company: "Kavak" },
   ],
   // Validadas com chamada real em 01/12/2026: têm vagas abertas no Brasil ou na LatAm.
@@ -91,7 +93,6 @@ export const sources: SourcesConfig = {
     { org: "supabase", company: "Supabase" },
     { org: "tako", company: "Tako" },
     { org: "resend", company: "Resend" },
-    { org: "oyster", company: "Oyster" },
   ],
   github: [
     { owner: "frontendbr", repo: "vagas" },
