@@ -5,7 +5,7 @@ import type { JobListItem } from "@/db/repositories/jobs";
 import { MODALITY_LABELS, SOURCE_LABELS } from "@/domain/job";
 import { REGION_LABELS } from "@/domain/region";
 import { STATUS_LABELS } from "@/domain/status";
-import { formatDate, hoursBetween } from "@/lib/dates";
+import { daysSince, formatAge, formatDate, hoursBetween } from "@/lib/dates";
 import { formatSalary } from "@/lib/format";
 import { ScoreBadge } from "./score-badge";
 
@@ -42,6 +42,8 @@ function QuickAction({
 export function JobRow({ job, now }: { job: JobListItem; now: Date }) {
   const isNew = hoursBetween(job.firstSeenAt, now) <= scoring.newBadgeHours;
   const salary = formatSalary(job.salaryMin, job.salaryMax, job.currency);
+  const age = daysSince(job.postedAt ?? job.firstSeenAt, now);
+  const stale = age > scoring.freshDays;
   return (
     <li className="group relative flex items-start gap-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition hover:border-zinc-400 hover:shadow dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600">
       <ScoreBadge score={job.score} />
@@ -79,6 +81,28 @@ export function JobRow({ job, now }: { job: JobListItem; now: Date }) {
           {job.status !== "nova" && (
             <span className="rounded-md bg-sky-100 px-1.5 py-0.5 text-xs font-medium text-sky-800 dark:bg-sky-500/15 dark:text-sky-300">
               {STATUS_LABELS[job.status]}
+            </span>
+          )}
+          <span
+            className={
+              stale
+                ? "rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
+                : chip
+            }
+            title={
+              stale
+                ? `Publicada há mais de ${scoring.freshDays} dias: a concorrência já acumulou.`
+                : undefined
+            }
+          >
+            {formatAge(age)}
+          </span>
+          {job.hasContact && (
+            <span
+              className="rounded-md bg-violet-100 px-1.5 py-0.5 text-xs font-medium text-violet-800 dark:bg-violet-500/15 dark:text-violet-300"
+              title="A descrição traz um e-mail de contato: dá para escrever direto ao recrutador."
+            >
+              ✉ e-mail
             </span>
           )}
           {salary && <span className={salaryChip}>{salary}</span>}
