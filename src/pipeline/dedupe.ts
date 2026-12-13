@@ -17,14 +17,27 @@ const SENIORITY_IN_PARENS =
   /\((?:\s*(?:junior|jr|pleno|pl|mid|senior|sr|especialista|staff)\s*[/|,-]?\s*)+\)/g;
 const GENDER_MARKERS = /\((?:a|o|as|os|e)\)|\/a\b/g;
 
+// Regiões e países que aparecem sozinhos entre parênteses: "(AMER)", "(Remote)", "(Brazil)".
+const REGION =
+  "remote|remoto|global|anywhere|amer|americas|emea|apac|latam|brazil|brasil|usa?|uk|canada|mexico|argentina|portugal|spain|germany";
+// Siglas de estado sem ambiguidade com tecnologia (sem "go", "es", "co"...).
+const STATE = "ny|ca|wa|tx|ma|il|fl|nj|ga|nc|va|az|ut|mn|sp|rj|mg|pr|sc|rs|df|ba|pe|ce";
+// Cidade + estado/país depois de vírgula: "(New York, NY)", "(London, UK)", "(Curitiba, PR)".
+const LOCATION_IN_PARENS = new RegExp(
+  `\\((?:\\s*(?:${REGION})\\s*|[^()]*,\\s*(?:${STATE}|${REGION})\\s*)\\)`,
+  "g",
+);
+
 /**
- * Título comparável entre fontes: sem acentos, minúsculas, sem senioridade entre
- * parênteses, sem tags "[Remoto]" do GitHub e sem marcadores de gênero "(a)".
+ * Título comparável entre fontes: sem acentos, minúsculas, sem senioridade ou local entre
+ * parênteses, sem tags "[Remoto]" do GitHub e sem marcadores de gênero "(a)". O local sai
+ * porque a mesma vaga publicada por cidade ("(New York, NY)", "(London, UK)") é uma só.
  */
 export function normalizeTitle(title: string): string {
   return normalizeForMatch(title)
     .replace(/\[[^\]]*\]/g, " ")
     .replace(SENIORITY_IN_PARENS, " ")
+    .replace(LOCATION_IN_PARENS, " ")
     .replace(GENDER_MARKERS, "")
     .replace(/[^a-z0-9+#]+/g, " ")
     .trim();
