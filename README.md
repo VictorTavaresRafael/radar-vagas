@@ -190,7 +190,7 @@ Só APIs públicas documentadas: scraping de HTML está fora do escopo de propó
 ## Deploy
 
 1. Crie um projeto no Supabase e copie a connection string do pooler para o secret `DATABASE_URL`.
-2. O workflow `.github/workflows/collect.yml` roda `npm run collect` e aplica as migrações antes de coletar. Quem dispara é o **Vercel Cron** (abaixo), às 07:xx e 17:xx de Brasília: o agendamento do próprio GitHub chegou com horas de atraso ou foi pulado, e fica só como reserva. Também pode ser disparado manualmente em _Actions → Coleta de vagas → Run workflow_.
+2. O workflow `.github/workflows/collect.yml` roda `npm run collect` e aplica as migrações antes de coletar. O agendamento do GitHub roda quatro vezes por dia (07:47, 11:47, 17:47 e 20:47 de Brasília): ele chega com horas de atraso ou pula execuções, e várias tentativas compensam. O resumo diário no Telegram sai só na da manhã. O **Vercel Cron** (abaixo) é uma segunda via, hoje barrada pela Vercel Authentication. Também pode ser disparado manualmente em _Actions → Coleta de vagas → Run workflow_.
 3. O painel pode rodar localmente apontando para o mesmo `DATABASE_URL`, ou ser publicado na Vercel (abaixo).
 
 ### Painel na Vercel
