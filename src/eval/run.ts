@@ -11,6 +11,7 @@ const RULES: readonly EliminationRule[] = [
   "presencial",
   "salario",
   "area",
+  "cargo",
 ];
 
 export function baseJob(now: Date): NormalizedJob {

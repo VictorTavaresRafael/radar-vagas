@@ -7,7 +7,8 @@ export type EliminationRule =
   | "ingles"
   | "presencial"
   | "salario"
-  | "area";
+  | "area"
+  | "cargo";
 
 export interface Elimination {
   readonly rule: EliminationRule;
