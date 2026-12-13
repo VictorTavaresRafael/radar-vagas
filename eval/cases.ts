@@ -267,4 +267,35 @@ export const evalCases: readonly EvalCase[] = [
     job: { description: `Sobre a empresa\nNosso legado é em Java.\n${REACT_REQ}` },
     expected: { eliminations: [], relevant: true },
   },
+  {
+    id: "engineering-manager",
+    note: "Gestão de pessoas com stack do perfil: termo técnico no título não pode salvar.",
+    job: {
+      title: "Engineering Manager (BR based only)",
+      location: "Remoto - Brasil",
+      description: REACT_REQ,
+    },
+    expected: { eliminations: ["cargo"], relevant: false },
+  },
+  {
+    id: "technical-account-manager",
+    note: "Contas/relacionamento com cliente, mesmo citando React e TypeScript.",
+    job: { title: "Technical Account Manager (AI Driven)", description: REACT_REQ },
+    expected: { eliminations: ["cargo"], relevant: false },
+  },
+  {
+    id: "gerente-de-projetos-ti",
+    note: "Gerência de projetos em português.",
+    job: { title: "Gerente de Projetos de TI", description: REACT_REQ },
+    expected: { eliminations: ["cargo"], relevant: false },
+  },
+  {
+    id: "manager-so-na-descricao",
+    note: "Reportar a um Engineering Manager é descrição, não o cargo da vaga.",
+    job: {
+      title: "Desenvolvedor Front-end Pleno",
+      description: `Sobre o time\nVocê vai reportar ao Engineering Manager.\n${REACT_REQ}`,
+    },
+    expected: { eliminations: [], relevant: true },
+  },
 ];

@@ -2,6 +2,7 @@ import { scoring } from "@config/scoring";
 import { classifyArea } from "@/domain/area";
 import type { NormalizedJob } from "@/domain/job";
 import { type Profile, profileTechnologies } from "@/domain/profile";
+import { isManagementRole } from "@/domain/role";
 import { findTechnologies, type TechName } from "@/domain/tech-catalog";
 import { normalizeForMatch } from "@/lib/text";
 import { classifyLines } from "./sections";
@@ -72,6 +73,12 @@ export function findEliminations(job: NormalizedJob, context: ScoreContext): Eli
     eliminations.push({
       rule: "area",
       reason: "Vaga fora de tecnologia (vendas, atendimento, jurídico, RH, administrativo...).",
+    });
+  }
+  if (isManagementRole(job.title)) {
+    eliminations.push({
+      rule: "cargo",
+      reason: "Cargo de gestão, liderança ou contas, fora dos alvos (Front-end, Full Stack, QA).",
     });
   }
   const languages = requiredForbiddenLanguages(job, context.profile);
