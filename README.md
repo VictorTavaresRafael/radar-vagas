@@ -178,6 +178,8 @@ O LinkedIn não tem API pública para ler vagas, e scraping está fora do escopo
 - Lever: o slug é o trecho depois de `jobs.lever.co/`.
 - Ashby: a organização é o trecho depois de `jobs.ashbyhq.com/`. Confira antes em `https://api.ashbyhq.com/posting-api/job-board/<org>`.
 
+**Quais fontes ficam**: ao fim de cada coleta o log traz o **rendimento por fonte** (vagas abertas, relevantes com score >= 50, fortes e eliminadas), e `/metricas` mostra a mesma tabela. Fonte com zero relevantes e muitas vagas é candidata a sair de `config/sources.ts`; foi assim que seis boards globais saíram. APIs que filtram na origem (Himalayas por país, nível e palavra-chave; Jobicy por tecnologia) rendem muito mais que boards que entregam tudo e deixam o filtro para o score.
+
 **Nova fonte (outra API pública)**:
 
 1. Crie `src/collectors/<fonte>.ts` com um schema zod da resposta, uma função `normalize…` que devolve `NormalizedJob` e uma fábrica que implementa `Collector<RawJob>` usando o `fetch` injetado.
