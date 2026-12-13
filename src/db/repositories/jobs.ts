@@ -266,7 +266,7 @@ export async function countJobs(
  * sem falhas, ela saiu do ar. GitHub (só as 100 issues mais recentes) e Remotive (busca)
  * não entram, porque uma vaga ainda aberta pode simplesmente não ter vindo.
  */
-const COMPLETE_SOURCES = ["greenhouse", "lever", "ashby"] as const;
+export const COMPLETE_SOURCES: readonly SourceId[] = ["greenhouse", "lever", "ashby"];
 
 /** Marca como encerradas as vagas de fontes completas que não vieram na coleta de `now`. */
 export async function closeMissingJobs(db: Db, now: Date): Promise<number> {

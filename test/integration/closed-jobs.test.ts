@@ -94,6 +94,28 @@ describe("vagas encerradas", () => {
     expect(report.closed).toBe(0);
   });
 
+  it("um agregador fora do ar não impede encerrar as vagas que sumiram dos boards", async () => {
+    await runCollect(deps({}));
+    const aggregator: Collector<unknown> = {
+      id: "himalayas:react",
+      source: "himalayas",
+      fetchJobs: async () => {
+        throw new Error("HTTP 429");
+      },
+      normalize: () => {
+        throw new Error("não usado");
+      },
+    };
+    const report = await runCollect(
+      deps({
+        collectors: [...collectors({ lever: FIXTURE_SOURCES.lever }), aggregator],
+        scoreContext: { profile, salaryFloorBrl: 6000, llmWeight: 0.3, now: LATER },
+      }),
+    );
+    expect(report.collectors.find((item) => item.source === "himalayas")?.error).toContain("429");
+    expect(report.closed).toBeGreaterThan(0);
+  });
+
   it("issue fechada no GitHub encerra a vaga; vaga que reaparece reabre", async () => {
     await runCollect(deps({}));
     const checked: string[] = [];
