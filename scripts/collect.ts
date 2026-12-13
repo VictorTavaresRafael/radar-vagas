@@ -1,4 +1,4 @@
-import { sources } from "@config/sources";
+import { callIntervalHours, sources } from "@config/sources";
 import { buildCollectors } from "@/collectors";
 import { createIssueStateChecker } from "@/collectors/github-issues";
 import { createDbFromEnv } from "@/db/client";
@@ -26,6 +26,7 @@ try {
     llm,
     notifier: createNotifierFromEnv(env, fetch),
     log: console.log,
+    callIntervalHours,
     issueState: createIssueStateChecker(fetch, env.GITHUB_TOKEN),
   });
   console.log(

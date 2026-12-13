@@ -3,6 +3,8 @@
  * acrescentar o token do board (Greenhouse), o slug (Lever) ou a organização (Ashby) aqui.
  */
 
+import type { SourceId } from "@/domain/job";
+
 export interface GreenhouseBoard {
   /** Token do board: o trecho após boards.greenhouse.io/ na página de vagas da empresa. */
   readonly token: string;
@@ -96,7 +98,7 @@ export const sources: SourcesConfig = {
     { owner: "react-brasil", repo: "vagas" },
     { owner: "backend-br", repo: "vagas" },
   ],
-  // Os termos da Remotive limitam a ~4 chamadas/dia; com o cron 2×/dia, mantenha no máximo 2 buscas.
+  // Os termos da Remotive limitam a ~4 chamadas/dia: veja `callIntervalHours` abaixo, que a limita a 2 ou 3.
   remotive: [{ category: "software-dev", search: "react" }],
   // Vagas remotas abertas ao Brasil e à LatAm, buscadas por tecnologia (validado em 13/12/2026:
   // brazil+react 12 vagas, latam+react 24, brazil+node 4; sem a tag, 46 de 50 eram de outra área).
@@ -117,4 +119,15 @@ export const sources: SourcesConfig = {
     { q: "typescript", country: "BR", seniority: "Mid-level", pages: 2 },
     { q: "qa", country: "BR", seniority: "Mid-level", pages: 1 },
   ],
+};
+
+/**
+ * Intervalo mínimo, em horas, entre duas chamadas à mesma fonte. Os termos da Remotive pedem
+ * poucas chamadas por dia, e as APIs públicas da Jobicy e da Himalayas dividem um limite entre
+ * todos os usuários. A coleta roda 4 vezes por dia; estas fontes entram em 2 ou 3 delas.
+ */
+export const callIntervalHours: Partial<Record<SourceId, number>> = {
+  remotive: 6,
+  jobicy: 6,
+  himalayas: 6,
 };
