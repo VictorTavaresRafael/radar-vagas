@@ -4,6 +4,7 @@ import type { SourcesConfig } from "@config/sources";
 import { ashbyUrl } from "@/collectors/ashby";
 import { githubIssuesUrl } from "@/collectors/github-issues";
 import { greenhouseUrl } from "@/collectors/greenhouse";
+import { himalayasUrl } from "@/collectors/himalayas";
 import { jobicyUrl } from "@/collectors/jobicy";
 import { leverUrl } from "@/collectors/lever";
 import { remotiveUrl } from "@/collectors/remotive";
@@ -32,12 +33,20 @@ export const FIXTURE_SOURCES: SourcesConfig = {
   remotive: [{ category: "software-dev", search: "react" }],
   // Jobicy também tem fixture própria (JOBICY_FIXTURE_QUERY), fora das contagens do pipeline.
   jobicy: [],
+  himalayas: [],
 };
 
 export const ASHBY_FIXTURE_BOARDS = [
   { org: "tako", company: "Tako" },
   { org: "supabase", company: "Supabase" },
 ] as const;
+
+export const HIMALAYAS_FIXTURE_QUERY = {
+  q: "react",
+  country: "BR",
+  seniority: "Mid-level",
+  pages: 1,
+} as const;
 
 export const JOBICY_FIXTURE_QUERY = { geo: "brazil", industry: "engineering", count: 50 } as const;
 
@@ -54,6 +63,7 @@ const ROUTES: Record<string, string> = {
   [ashbyUrl("tako")]: "ashby-tako.json",
   [ashbyUrl("supabase")]: "ashby-supabase.json",
   [jobicyUrl({ geo: "brazil", industry: "engineering", count: 50 })]: "jobicy-brazil.json",
+  [himalayasUrl(HIMALAYAS_FIXTURE_QUERY, 1)]: "himalayas-react-br.json",
   [remotiveUrl({ category: "software-dev", search: "react" })]: "remotive-software-dev-react.json",
 };
 

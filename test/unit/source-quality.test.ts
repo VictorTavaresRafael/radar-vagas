@@ -6,6 +6,7 @@ const row = (board: string, total: number, eliminated: number, strong: number) =
   board,
   total,
   eliminated,
+  relevant: strong,
   strong,
   averageScore: 40,
 });

@@ -6,7 +6,7 @@ Painel pessoal que coleta vagas de tecnologia de APIs públicas, dá a cada uma 
 
 ## O que ele faz
 
-- **Coleta** vagas de Greenhouse, Lever, Ashby, issues do GitHub (`frontendbr/vagas`, `react-brasil/vagas`, `backend-br/vagas`), Remotive e Jobicy (remotas abertas para o Brasil e a LatAm; os termos pedem crédito com link e candidatura pela URL do feed, o que o painel já faz), duas vezes por dia.
+- **Coleta** vagas de Greenhouse, Lever, Ashby, Himalayas (remotas, abertas ao Brasil, nível pleno, filtradas pela própria API), issues do GitHub (`frontendbr/vagas`, `react-brasil/vagas`, `backend-br/vagas`), Remotive e Jobicy (remotas abertas para o Brasil e a LatAm; os termos pedem crédito com link e candidatura pela URL do feed, o que o painel já faz), quatro vezes por dia.
 - **Normaliza e deduplica**: a mesma vaga publicada no ATS da empresa e num repositório do GitHub vira um registro só, com as URLs extras guardadas.
 - **Pontua de forma determinística** (stack, senioridade, modalidade, salário, recência) e aplica **filtros eliminatórios** (linguagem principal fora do perfil, sênior com 5+ anos, inglês fluente obrigatório, presencial ou híbrido fora das cidades aceitas, salário abaixo do piso, vaga fora de tecnologia, cargo de gestão ou de contas). Cada ponto tem um motivo escrito.
 - **Avaliação por LLM opcional** (Anthropic), com rubrica fixa e saída validada por zod, combinada ao score determinístico por média ponderada.
@@ -177,6 +177,8 @@ O LinkedIn não tem API pública para ler vagas, e scraping está fora do escopo
 - Greenhouse: o token é o trecho depois de `boards.greenhouse.io/` (ou `job-boards.greenhouse.io/`) na página de vagas.
 - Lever: o slug é o trecho depois de `jobs.lever.co/`.
 - Ashby: a organização é o trecho depois de `jobs.ashbyhq.com/`. Confira antes em `https://api.ashbyhq.com/posting-api/job-board/<org>`.
+
+**Quais fontes ficam**: ao fim de cada coleta o log traz o **rendimento por fonte** (vagas abertas, relevantes com score >= 50, fortes e eliminadas), e `/metricas` mostra a mesma tabela. Fonte com zero relevantes e muitas vagas é candidata a sair de `config/sources.ts`; foi assim que seis boards globais saíram. APIs que filtram na origem (Himalayas por país, nível e palavra-chave; Jobicy por tecnologia) rendem muito mais que boards que entregam tudo e deixam o filtro para o score.
 
 **Nova fonte (outra API pública)**:
 

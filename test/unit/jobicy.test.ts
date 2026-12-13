@@ -17,6 +17,15 @@ describe("coletor Jobicy", () => {
     );
   });
 
+  it("filtra por tecnologia na própria API e separa o id do coletor por tag", () => {
+    const query = { geo: "latam", industry: "engineering", tag: "react", count: 50 };
+    expect(jobicyUrl(query)).toBe(
+      "https://jobicy.com/api/jobs?geo=latam&industry=engineering&count=50&tag=react",
+    );
+    const collector = createJobicyCollector(query, { fetch: createFixtureFetch(), warn: () => {} });
+    expect(collector.id).toBe("jobicy:latam:react");
+  });
+
   it("normaliza remoto, região, senioridade, contrato e descrição em texto", async () => {
     const jobs = await collect();
     expect(jobs).toHaveLength(3);

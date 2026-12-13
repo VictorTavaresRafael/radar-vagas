@@ -30,6 +30,7 @@ export function jobicyUrl(query: JobicyQuery): string {
     industry: query.industry,
     count: String(query.count),
   });
+  if (query.tag) params.set("tag", query.tag);
   return `https://jobicy.com/api/jobs?${params}`;
 }
 
@@ -60,7 +61,7 @@ export function createJobicyCollector(
   query: JobicyQuery,
   deps: CollectorDeps,
 ): Collector<JobicyJob> {
-  const id = `jobicy:${query.geo}`;
+  const id = `jobicy:${query.geo}${query.tag ? `:${query.tag}` : ""}`;
   return {
     id,
     source: "jobicy",

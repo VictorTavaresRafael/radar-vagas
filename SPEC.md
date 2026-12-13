@@ -30,10 +30,17 @@ Cada coletor implementa `Collector { id; fetchJobs(): Promise<RawJob[]> }` e nor
 | Lever | `https://api.lever.co/v0/postings/{company}?mode=json` | Campos: `id, text, hostedUrl, categories.{location,commitment,team}, workplaceType, descriptionPlain, createdAt` |
 | GitHub Issues | `https://api.github.com/repos/{owner}/{repo}/issues?state=open&per_page=100` | Repos: `frontendbr/vagas`, `react-brasil/vagas`, `backend-br/vagas`. Ignorar PRs. Labels indicam nível, modalidade e contrato |
 | Remotive | `https://remotive.com/api/remote-jobs?category=software-dev&search=react` | Termos pedem link para a vaga original e no máximo ~4 chamadas/dia |
+| Ashby | `https://api.ashbyhq.com/posting-api/job-board/{org}?includeCompensation=true` | Faixa salarial estruturada, `workplaceType`, `isRemote` e `isListed` |
+| Jobicy | `https://jobicy.com/api/jobs?geo=brazil&industry=engineering&tag=react` | Só vagas remotas; `tag` filtra por tecnologia na origem. Termos pedem crédito com link e candidatura pela URL do feed |
+| Himalayas | `https://himalayas.app/jobs/api/search?q=react&country=BR&seniority=Mid-level` | Filtra por país, nível e palavra-chave na origem; 20 vagas por página. Termos pedem crédito com link e candidatura pelo `applicationLink` |
+
+APIs públicas de agregadores têm intervalo mínimo entre chamadas (`callIntervalHours` em `config/sources.ts`): a coleta roda 4 vezes por dia e essas fontes entram em 2 ou 3 delas.
 
 Empresas iniciais (configuráveis em `config/sources.ts`):
 - Greenhouse: `ilia`, `platformscience`, `zupinnovation`, `rdstation`, `nortal`, `launchpadtechnologiesinc`
 - Lever: `ciandt`, `bluelightconsulting`, `oowlish`
+
+A lista atual e as que saíram por não entregar vagas relevantes estão em `config/sources.ts`.
 
 ## Modelo de dados
 

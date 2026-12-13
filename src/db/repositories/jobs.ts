@@ -9,6 +9,7 @@ import {
   inArray,
   isNull,
   lt,
+  max,
   ne,
   not,
   or,
@@ -17,7 +18,7 @@ import {
 } from "drizzle-orm";
 import { classifyArea } from "@/domain/area";
 import { ABROAD, ALL_STATUSES, type JobFilters, PAGE_SIZE } from "@/domain/filters";
-import type { MergedJob } from "@/domain/job";
+import type { MergedJob, SourceId } from "@/domain/job";
 import { inferRegion } from "@/domain/region";
 import type { ScoreResult } from "@/scoring/score";
 import type { Db } from "../client";
@@ -265,7 +266,7 @@ export async function countJobs(
  * sem falhas, ela saiu do ar. GitHub (só as 100 issues mais recentes) e Remotive (busca)
  * não entram, porque uma vaga ainda aberta pode simplesmente não ter vindo.
  */
-const COMPLETE_SOURCES = ["greenhouse", "lever", "ashby"] as const;
+export const COMPLETE_SOURCES: readonly SourceId[] = ["greenhouse", "lever", "ashby"];
 
 /** Marca como encerradas as vagas de fontes completas que não vieram na coleta de `now`. */
 export async function closeMissingJobs(db: Db, now: Date): Promise<number> {
@@ -428,4 +429,13 @@ export async function countRecentGoodJobs(db: Db, now: Date, days: number): Prom
       ),
     );
   return row?.total ?? 0;
+}
+
+/** Última vez que uma vaga da fonte veio numa coleta: serve de relógio do limite de chamadas. */
+export async function lastSeenAtOfSource(db: Db, source: SourceId): Promise<Date | null> {
+  const [row] = await db
+    .select({ last: max(jobs.lastSeenAt) })
+    .from(jobs)
+    .where(eq(jobs.source, source));
+  return row?.last ? new Date(row.last) : null;
 }

@@ -1,11 +1,12 @@
-import { sources } from "@config/sources";
+import { callIntervalHours, sources } from "@config/sources";
 import { buildCollectors } from "@/collectors";
 import { createIssueStateChecker } from "@/collectors/github-issues";
 import { createDbFromEnv } from "@/db/client";
 import { listDigestJobs } from "@/db/repositories/jobs";
+import { getSourceQuality } from "@/db/repositories/metrics";
 import { getEnv } from "@/lib/env";
 import { runCollect } from "@/pipeline/collect";
-import { formatTopJobs } from "@/pipeline/report";
+import { formatSourceYield, formatTopJobs } from "@/pipeline/report";
 import { createLlmFromEnv, createNotifierFromEnv, scoreContextFromEnv } from "@/runtime";
 import { loadDotEnv } from "./load-env";
 
@@ -26,12 +27,14 @@ try {
     llm,
     notifier: createNotifierFromEnv(env, fetch),
     log: console.log,
+    callIntervalHours,
     issueState: createIssueStateChecker(fetch, env.GITHUB_TOKEN),
   });
   console.log(
     `${report.normalized} vagas coletadas, ${report.unique} únicas: ${report.inserted} novas, ${report.updated} já conhecidas, ${report.alerts.length} com score alto, ${report.closed} encerradas.`,
   );
   for (const line of formatTopJobs(report.top)) console.log(line);
+  for (const line of formatSourceYield(await getSourceQuality(handle.db))) console.log(line);
   const notifier = createNotifierFromEnv(env, fetch);
   if (env.SEND_DIGEST === "1") {
     if (!notifier) {

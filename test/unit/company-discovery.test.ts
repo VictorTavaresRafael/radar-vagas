@@ -9,6 +9,7 @@ const config: SourcesConfig = {
   github: [],
   remotive: [],
   jobicy: [],
+  himalayas: [],
 };
 
 describe("descoberta de empresas", () => {

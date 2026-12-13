@@ -141,6 +141,41 @@ describe("npm run collect (pipeline)", () => {
     expect(report.updated).toBe(1);
   });
 
+  it("respeita o intervalo mínimo entre chamadas de uma fonte", async () => {
+    const remotiveCalls = (fetch: ReturnType<typeof createFixtureFetch>) =>
+      fetch.calls.filter((url) => url.includes("remotive.com")).length;
+    const at = (hours: number) => ({
+      profile,
+      salaryFloorBrl: 6000,
+      llmWeight: 0.3,
+      now: new Date(FIXTURE_NOW.getTime() + hours * 3_600_000),
+    });
+    const run = async (hours: number) => {
+      const fetch = createFixtureFetch();
+      const logs: string[] = [];
+      const report = await runCollect(
+        deps({
+          collectors: buildCollectors(FIXTURE_SOURCES, { fetch, warn: () => {} }),
+          scoreContext: at(hours),
+          callIntervalHours: { remotive: 6 },
+          log: (line) => logs.push(line),
+        }),
+      );
+      return { calls: remotiveCalls(fetch), logs, report };
+    };
+
+    expect((await run(0)).calls).toBe(1);
+    const tooSoon = await run(2);
+    expect(tooSoon.calls).toBe(0);
+    expect(tooSoon.logs.some((line) => line.startsWith("⏭ remotive:"))).toBe(true);
+    expect(
+      tooSoon.report.collectors.find((item) => item.id.startsWith("remotive"))?.error,
+    ).toBeNull();
+    // A fonte pulada não derruba nem encerra as vagas dela.
+    expect((await listJobs(handle.db, all)).some((job) => job.source === "remotive")).toBe(true);
+    expect((await run(7)).calls).toBe(1);
+  });
+
   it("isola a fonte que falhou e segue com as outras", async () => {
     const offline = createFixtureFetch({
       "https://remotive.com/api/remote-jobs?category=software-dev&search=react": new Response(
