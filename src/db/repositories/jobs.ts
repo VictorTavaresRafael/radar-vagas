@@ -373,3 +373,59 @@ export async function getJob(db: Db, id: string): Promise<JobRow | undefined> {
 export async function saveJobNotes(db: Db, id: string, notes: string): Promise<void> {
   await db.update(jobs).set({ notes }).where(eq(jobs.id, id));
 }
+
+export interface ContactJob {
+  readonly id: string;
+  readonly title: string;
+  readonly company: string;
+  readonly score: number;
+  readonly url: string;
+  readonly description: string;
+  readonly postedAt: Date | null;
+  readonly firstSeenAt: Date;
+}
+
+/** Vagas abertas e relevantes que trazem e-mail de contato, para escrever direto ao recrutador. */
+export function listContactJobs(db: Db, limit: number): Promise<ContactJob[]> {
+  const inScope = or(isNull(jobs.area), ne(jobs.area, "fora"));
+  return db
+    .select({
+      id: jobs.id,
+      title: jobs.title,
+      company: jobs.company,
+      score: jobs.score,
+      url: jobs.url,
+      description: jobs.description,
+      postedAt: jobs.postedAt,
+      firstSeenAt: jobs.firstSeenAt,
+    })
+    .from(jobs)
+    .where(
+      and(
+        ...(inScope ? [inScope] : []),
+        isNull(jobs.closedAt),
+        hasContactSql,
+        gte(jobs.score, scoring.listMinScore),
+        inArray(jobs.status, ["nova", "interessante"]),
+      ),
+    )
+    .orderBy(desc(jobs.score), desc(jobs.firstSeenAt))
+    .limit(limit);
+}
+
+/** Quantas vagas boas (score >= relevantMinScore) apareceram nos últimos `days` dias. */
+export async function countRecentGoodJobs(db: Db, now: Date, days: number): Promise<number> {
+  const since = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+  const [row] = await db
+    .select({ total: count() })
+    .from(jobs)
+    .where(
+      and(
+        isNull(jobs.closedAt),
+        gte(jobs.score, scoring.evaluation.relevantMinScore),
+        gte(jobs.firstSeenAt, since),
+        sql`${jobs.status} <> 'descartada'`,
+      ),
+    );
+  return row?.total ?? 0;
+}
