@@ -1,6 +1,8 @@
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createPgliteDb, type DbHandle } from "@/db/client";
-import { countJobs, listJobs } from "@/db/repositories/jobs";
+import { countJobs, countRecentGoodJobs, listContactJobs, listJobs } from "@/db/repositories/jobs";
+import { jobs } from "@/db/schema";
 import { parseJobFilters } from "@/domain/filters";
 import type { NormalizedJob } from "@/domain/job";
 import { FIXTURE_NOW } from "../support/fixtures";
@@ -77,5 +79,29 @@ describe("filtro de vagas com e-mail de contato", () => {
       "Só privacidade": false,
       "Sem e-mail": false,
     });
+  });
+});
+
+describe("contatos de recrutadores e vagas boas recentes (banco)", () => {
+  it("lista só vagas abertas, relevantes e com contato, e conta as boas dos últimos dias", async () => {
+    const setScore = async (title: string, score: number, extra = {}) => {
+      const job = await seed({ title, description: "Escreva para vagas@empresa.com" });
+      await handle.db
+        .update(jobs)
+        .set({ score, ...extra })
+        .where(eq(jobs.id, job.id));
+    };
+    await setScore("Boa com contato", 70);
+    await setScore("Fraca com contato", 30);
+    await setScore("Encerrada com contato", 80, { closedAt: FIXTURE_NOW });
+    await seed({ title: "Boa sem contato", description: "Requisitos\n- React" });
+
+    const contacts = await listContactJobs(handle.db, 10);
+    expect(contacts.map((job) => job.title)).toEqual(["Boa com contato"]);
+
+    expect(await countRecentGoodJobs(handle.db, FIXTURE_NOW, 3)).toBeGreaterThanOrEqual(1);
+    expect(
+      await countRecentGoodJobs(handle.db, new Date(FIXTURE_NOW.getTime() + 10 * 86_400_000), 3),
+    ).toBe(0);
   });
 });

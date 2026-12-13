@@ -29,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <NavLink href="/">Vagas</NavLink>
               <NavLink href="/candidaturas">Candidaturas</NavLink>
               <NavLink href="/metricas">Métricas</NavLink>
+              <NavLink href="/contatos">Contatos</NavLink>
               <NavLink href="/curriculo">Currículo</NavLink>
               <NavLink href="/vagas/nova">Adicionar vaga</NavLink>
             </div>

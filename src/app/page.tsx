@@ -1,11 +1,18 @@
 import { scoring } from "@config/scoring";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Highlights } from "@/components/highlights";
 import { JobFiltersForm } from "@/components/job-filters";
 import { JobRow } from "@/components/job-row";
 import { Pagination } from "@/components/pagination";
 import { getDb } from "@/db";
-import { countJobs, listHighlights, listJobs, suggestedSalaryFloor } from "@/db/repositories/jobs";
+import {
+  countJobs,
+  countRecentGoodJobs,
+  listHighlights,
+  listJobs,
+  suggestedSalaryFloor,
+} from "@/db/repositories/jobs";
 import { PAGE_SIZE, parseJobFilters } from "@/domain/filters";
 
 export default async function HomePage({
@@ -22,12 +29,27 @@ export default async function HomePage({
   const now = new Date();
   const highlights = filters.page === 1 ? await listHighlights(db, filters, now) : [];
   const floor = await suggestedSalaryFloor(db);
+  const recentGood = await countRecentGoodJobs(db, now, scoring.freshDays);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const first = total === 0 ? 0 : (filters.page - 1) * PAGE_SIZE + 1;
   const last = Math.min(filters.page * PAGE_SIZE, total);
 
   return (
     <div className="space-y-6">
+      {recentGood === 0 && (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          Nenhuma vaga com score ≥ {scoring.evaluation.relevantMinScore} apareceu nos últimos{" "}
+          {scoring.freshDays} dias. Enquanto isso, escreva direto aos recrutadores em{" "}
+          <Link href="/contatos" className="font-medium underline underline-offset-2">
+            Contatos
+          </Link>
+          , ou adicione à mão uma vaga que você viu em{" "}
+          <Link href="/vagas/nova" className="font-medium underline underline-offset-2">
+            Adicionar vaga
+          </Link>
+          .
+        </p>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Vagas</h1>
