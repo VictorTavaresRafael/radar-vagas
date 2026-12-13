@@ -12,6 +12,27 @@ describe("normalização para dedupe", () => {
     );
   });
 
+  it("tira o local entre parênteses: a mesma vaga publicada por cidade é uma só", () => {
+    expect(normalizeTitle("Developer Relations Engineer (New York, NY)")).toBe(
+      "developer relations engineer",
+    );
+    expect(normalizeTitle("Developer Relations Engineer (London, UK)")).toBe(
+      "developer relations engineer",
+    );
+    expect(normalizeTitle("Support Engineer (AMER)")).toBe("support engineer");
+    expect(normalizeTitle("Desenvolvedor Front-end (Curitiba, PR)")).toBe(
+      "desenvolvedor front end",
+    );
+  });
+
+  it("mantém parênteses de tecnologia, mesmo com vírgula ou sigla de duas letras", () => {
+    expect(normalizeTitle("Full Stack Engineer (React, Node)")).toBe(
+      "full stack engineer react node",
+    );
+    expect(normalizeTitle("Backend Engineer (Python, Go)")).toBe("backend engineer python go");
+    expect(normalizeTitle("Frontend Engineer (React, JS)")).toBe("frontend engineer react js");
+  });
+
   it("mantém parênteses que não são senioridade", () => {
     expect(normalizeTitle("React Developer (Contractor)")).toBe("react developer contractor");
   });
