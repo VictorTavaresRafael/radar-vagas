@@ -2,11 +2,14 @@ name: Coleta de vagas
 
 on:
   schedule:
-    # 07:47 e 17:47 em Brasília (UTC-3). Fora da hora cheia de propósito: é quando o GitHub
-    # tem mais fila e costuma atrasar ou pular execuções agendadas.
+    # 07:47, 11:47, 17:47 e 20:47 em Brasília (UTC-3). Fora da hora cheia de propósito: é
+    # quando o GitHub tem mais fila. Ainda assim ele atrasa ou pula execuções, então são
+    # quatro por dia (a coleta leva ~2 min e o grupo `collect` impede duas ao mesmo tempo).
     - cron: "47 10 * * *"
+    - cron: "47 14 * * *"
     - cron: "47 20 * * *"
-  # O Vercel Cron dispara por aqui (o agendamento acima atrasa horas); digest=true na manhã.
+    - cron: "47 23 * * *"
+  # Disparo manual e do Vercel Cron (barrado pela Vercel Authentication, por enquanto).
   workflow_dispatch:
     inputs:
       digest:
@@ -44,7 +47,6 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Resumo diário só quando o Vercel Cron da manhã pede; o agendamento do GitHub
-          # fica como reserva e, por chegar com horas de atraso, não manda resumo repetido.
-          SEND_DIGEST: ${{ inputs.digest && '1' || '' }}
+          # Resumo diário uma vez por dia: no agendamento da manhã ou quando pedido à mão.
+          SEND_DIGEST: ${{ (github.event.schedule == '47 10 * * *' || inputs.digest) && '1' || '' }}
           PANEL_URL: ${{ vars.PANEL_URL }}
