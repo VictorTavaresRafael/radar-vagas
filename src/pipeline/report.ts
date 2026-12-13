@@ -1,3 +1,5 @@
+import { SOURCE_LABELS } from "@/domain/job";
+import type { SourceQuality } from "@/domain/source-quality";
 import type { ScoreBreakdown } from "@/scoring/types";
 
 export interface TopJob {
@@ -33,5 +35,22 @@ export function formatTopJobs(jobs: readonly TopJob[]): string[] {
       `    ${scoreReason(job.breakdown)}`,
       `    ${job.url}`,
     ]),
+  ];
+}
+
+/**
+ * Rendimento de cada fonte depois da coleta: quantas vagas abertas ela tem no banco e
+ * quantas valem abrir. É o número que decide quais fontes ficam em config/sources.ts.
+ */
+export function formatSourceYield(rows: readonly SourceQuality[]): string[] {
+  if (rows.length === 0) return [];
+  const byRelevance = rows.toSorted((a, b) => b.relevant - a.relevant || b.total - a.total);
+  return [
+    "Rendimento por fonte (abertas · relevantes · fortes · eliminadas):",
+    ...byRelevance.map((row) => {
+      const name = `${SOURCE_LABELS[row.source]}${row.board ? ` · ${row.board}` : ""}`;
+      const flag = row.noisy ? "  ← ruído" : "";
+      return `  ${name.padEnd(34)} ${String(row.total).padStart(4)} · ${String(row.relevant).padStart(3)} · ${String(row.strong).padStart(3)} · ${String(row.eliminated).padStart(4)}${flag}`;
+    }),
   ];
 }

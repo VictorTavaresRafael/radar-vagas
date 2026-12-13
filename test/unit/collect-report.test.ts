@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatTopJobs, scoreReason, type TopJob, topJobs } from "@/pipeline/report";
+import {
+  formatSourceYield,
+  formatTopJobs,
+  scoreReason,
+  type TopJob,
+  topJobs,
+} from "@/pipeline/report";
 import type { ScoreBreakdown } from "@/scoring/types";
 
 const breakdown = (overrides: Partial<ScoreBreakdown> = {}): ScoreBreakdown => ({
@@ -49,5 +55,28 @@ describe("top do log da coleta", () => {
       "    https://example.com/Front-end Pleno",
     ]);
     expect(formatTopJobs([])).toEqual(["Nenhuma vaga nova nesta coleta."]);
+  });
+});
+
+describe("rendimento por fonte no log", () => {
+  it("lista as fontes das mais relevantes para as menos, marcando o ruído", () => {
+    const row = (board: string | null, total: number, relevant: number, noisy: boolean) => ({
+      source: "lever" as const,
+      board,
+      total,
+      relevant,
+      strong: 0,
+      eliminated: total - relevant,
+      averageScore: null,
+      eliminatedShare: (total - relevant) / total,
+      noisy,
+    });
+    const lines = formatSourceYield([row("Fraca", 100, 0, true), row("Boa", 20, 9, false)]);
+    expect(lines[0]).toContain("Rendimento por fonte");
+    expect(lines[1]).toContain("Lever · Boa");
+    expect(lines[1]).toContain("20 ·   9");
+    expect(lines[2]).toContain("Lever · Fraca");
+    expect(lines[2]).toContain("← ruído");
+    expect(formatSourceYield([])).toEqual([]);
   });
 });

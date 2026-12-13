@@ -13,6 +13,7 @@ export function SourceQualityTable({ rows }: { rows: readonly SourceQuality[] })
             <th className="py-1 font-medium">Fonte</th>
             <th className="py-1 text-right font-medium">Abertas</th>
             <th className="py-1 text-right font-medium">Eliminadas</th>
+            <th className="py-1 text-right font-medium">Relevantes (≥ {scoring.listMinScore})</th>
             <th className="py-1 text-right font-medium">
               Fortes (≥ {scoring.sourceQuality.strongScore})
             </th>
@@ -41,6 +42,7 @@ export function SourceQualityTable({ rows }: { rows: readonly SourceQuality[] })
                   ({formatPercent(row.eliminatedShare)})
                 </span>
               </td>
+              <td className="py-1.5 text-right">{row.relevant}</td>
               <td className="py-1.5 text-right">{row.strong}</td>
               <td className="py-1.5 text-right">{row.averageScore ?? "—"}</td>
             </tr>

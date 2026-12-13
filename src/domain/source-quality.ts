@@ -10,6 +10,8 @@ export interface SourceQualityRow {
   readonly board: string | null;
   readonly total: number;
   readonly eliminated: number;
+  /** Vagas que aparecem na lista por padrão (score >= `scoring.listMinScore`). */
+  readonly relevant: number;
   readonly strong: number;
   readonly averageScore: number | null;
 }

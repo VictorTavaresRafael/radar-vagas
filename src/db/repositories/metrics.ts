@@ -88,6 +88,7 @@ export async function getSourceQuality(db: Db): Promise<SourceQuality[]> {
     string | null
   >`case when ${jobs.source} in (${sql.raw(boardList)}) then ${jobs.company} end`;
   const eliminated = sql<number>`count(*) filter (where ${jobs.score} = 0 or ${jobs.area} = 'fora')`;
+  const relevant = sql<number>`count(*) filter (where ${jobs.score} >= ${sql.raw(String(scoring.listMinScore))})`;
   const strong = sql<number>`count(*) filter (where ${jobs.score} >= ${sql.raw(String(scoring.sourceQuality.strongScore))})`;
   const average = sql<string | null>`round(avg(${jobs.score}) filter (where ${jobs.score} > 0))`;
   const rows = await db
@@ -96,6 +97,7 @@ export async function getSourceQuality(db: Db): Promise<SourceQuality[]> {
       board,
       total: count(),
       eliminated,
+      relevant,
       strong,
       averageScore: average,
     })
@@ -108,6 +110,7 @@ export async function getSourceQuality(db: Db): Promise<SourceQuality[]> {
       board: row.board,
       total: Number(row.total),
       eliminated: Number(row.eliminated),
+      relevant: Number(row.relevant),
       strong: Number(row.strong),
       averageScore: row.averageScore === null ? null : Number(row.averageScore),
     })),
