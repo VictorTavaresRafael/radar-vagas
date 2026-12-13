@@ -38,6 +38,17 @@ export interface JobicyQuery {
   readonly count: number;
 }
 
+export interface HimalayasQuery {
+  /** Palavra-chave da busca (título e descrição). */
+  readonly q: string;
+  /** País com vaga aberta a quem mora lá, em ISO 3166-1 alpha-2 (BR = Brasil). */
+  readonly country: string;
+  /** Nível pedido à API: Entry-level, Mid-level, Senior... */
+  readonly seniority?: string;
+  /** Páginas de 20 vagas, da mais recente para a mais antiga. */
+  readonly pages: number;
+}
+
 export interface SourcesConfig {
   readonly greenhouse: readonly GreenhouseBoard[];
   readonly lever: readonly LeverSite[];
@@ -45,6 +56,7 @@ export interface SourcesConfig {
   readonly github: readonly GithubRepo[];
   readonly remotive: readonly RemotiveQuery[];
   readonly jobicy: readonly JobicyQuery[];
+  readonly himalayas: readonly HimalayasQuery[];
 }
 
 export const sources: SourcesConfig = {
@@ -89,5 +101,14 @@ export const sources: SourcesConfig = {
   jobicy: [
     { geo: "brazil", industry: "engineering", count: 50 },
     { geo: "latam", industry: "engineering", count: 50 },
+  ],
+  // Vagas remotas abertas a quem mora no Brasil, nível pleno, já filtradas pela API (validado
+  // em 13/12/2026: 514 para react, 136 para node, 311 para qa). Os termos pedem crédito com link
+  // para himalayas.app e candidatura pelo `applicationLink`, o que o painel já faz.
+  himalayas: [
+    { q: "react", country: "BR", seniority: "Mid-level", pages: 2 },
+    { q: "node", country: "BR", seniority: "Mid-level", pages: 2 },
+    { q: "typescript", country: "BR", seniority: "Mid-level", pages: 2 },
+    { q: "qa", country: "BR", seniority: "Mid-level", pages: 1 },
   ],
 };
